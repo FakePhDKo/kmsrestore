@@ -1,0 +1,41 @@
+---
+# tasks file for roles/rollac-svc
+###################################
+# 방화벽 포트 제거
+# 서비스 종료
+# 서비스 설정 삭제
+# 패키지 삭제
+###################################
+- name: 방화벽 포트 제거
+  ansible.posix.firewalld:
+    service: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: disabled
+  loop: "{{ fw_svcs }}"
+  ignore_errors: true
+
+- name: 서비스 종료
+  ansible.builtin.systemd:
+    service: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ svcs }}"
+
+- name: 서비스 설정 삭제
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ files }}"
+
+- name: 패키지 삭제
+  ansible.builtin.dnf:
+    name: "{{ pkgs }}"
+    state: absent
+
+- name: 5) 불필요한 디렉토리 제거
+  ansible.builtin.file:
+    path: /etc/httpd/secrets
+    state: absent
+    # 이 태스크는 changed_when을 사용하여 항상 "ok" 상태로 만듭니다.
+  changed_when: false
