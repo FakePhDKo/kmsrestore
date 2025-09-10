@@ -1,38 +1,50 @@
 Role Name
 =========
 
-A brief description of the role goes here.
+Ansible-Galaxy에 업로드한 간단한 role
+설치된 특정 패키지의 서비스를 종료, 방화벽에 등록된 서비스 내림, 패키지 삭제로 이어지는 task입니다.
 
 Requirements
 ------------
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+이 role은 앤서블을 사용하는 시스템에 특별한 사전 요구사항이 없습니다. 앤서블이 설치되어 있고 관리 대상 호스트에 접근 가능한 환경이면 충분합니다.
 
 Role Variables
 --------------
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+이 역할에서 사용 가능한 변수는 다음과 같습니다.
+
++ package_name: (필수) 삭제할 특정 패키지의 이름을 정의합니다.
+
++ service_name: (필수) 종료하고 비활성화할 서비스의 이름을 정의합니다.
+
++ firewall_service_name: (선택 사항) 방화벽에서 제거할 서비스의 이름을 정의합니다. 이 변수가 설정되지 않으면 방화벽 관련 태스크는 건너뜁니다.
 
 Dependencies
 ------------
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+이 역할은 앤서블 갤럭시(Ansible Galaxy)의 다른 역할에 의존하지 않습니다.
 
 Example Playbook
 ----------------
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
-
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
-
+역할 사용 방법에 대한 예시(예를 들어, 매개변수로 변수를 전달하는 방법)를 포함하면 사용자에게 큰 도움이 됩니다.:
+```yaml
+- name: 방화벽 포트 제거
+  ansible.posix.firewalld:
+    service: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: disabled
+  loop: "{{ fw_svcs }}"
+  ignore_errors: true
+```
 License
 -------
 
-BSD
+이 역할은 BSD 라이선스를 따릅니다.
 
 Author Information
 ------------------
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+작성자: 고민수
